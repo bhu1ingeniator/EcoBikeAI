@@ -1,29 +1,31 @@
 package com.ecobike.ecobike_backend;
 
-import java.io.IOException;
-
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 @Component
 public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
     private final AppUserRepository users;
     private final JwtService jwt;
+    private final LoginNotifier loginNotifier;
     private final String frontendUrl;
 
     public OAuthSuccessHandler(AppUserRepository users,
                                JwtService jwt,
+                               LoginNotifier loginNotifier,
                                @Value("${app.frontend.url}") String frontendUrl) {
         this.users = users;
         this.jwt = jwt;
+        this.loginNotifier = loginNotifier;
         this.frontendUrl = frontendUrl;
     }
 
@@ -49,6 +51,8 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
         }
         user.setGoogleId(googleId);
         users.save(user);
+
+        loginNotifier.notifyLogin(user.getName(), user.getEmail(), "Google");
 
         String token = jwt.createToken(user);
         getRedirectStrategy().sendRedirect(request, response, frontendUrl + "/#token=" + token);

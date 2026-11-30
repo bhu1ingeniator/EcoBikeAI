@@ -1,17 +1,13 @@
 package com.ecobike.ecobike_backend;
 
-import java.util.Map;
-import java.util.Optional;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -20,11 +16,16 @@ public class AuthController {
     private final AppUserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwt;
+    private final LoginNotifier loginNotifier;
 
-    public AuthController(AppUserRepository users, PasswordEncoder passwordEncoder, JwtService jwt) {
+    public AuthController(AppUserRepository users,
+                          PasswordEncoder passwordEncoder,
+                          JwtService jwt,
+                          LoginNotifier loginNotifier) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwt = jwt;
+        this.loginNotifier = loginNotifier;
     }
 
     public record RegisterRequest(String name, String email, String password) {}
@@ -76,6 +77,8 @@ public class AuthController {
         }
 
         AppUser user = found.get();
+        loginNotifier.notifyLogin(user.getName(), user.getEmail(), "Email and password");
+
         return ResponseEntity.ok(Map.of(
                 "token", jwt.createToken(user),
                 "name", user.getName(),

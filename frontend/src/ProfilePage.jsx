@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { API, getToken } from "./api";
+
+function Stat({ label, value }) {
+  return (
+    <div className="stat-tile">
+      <strong>{value}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export default function ProfilePage({ onBack, onSignOut }) {
+  const [profile, setProfile] = useState(null);
+  const [recent, setRecent] = useState([]);
+  const [error, setError] = useState("");
+  const token = getToken();
+
+  useEffect(() => {
+    if (!token) return;
+    const headers = { Authorization: `Bearer ${token}` };
+
+    fetch(`${API}/profile`, { headers })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setProfile)
+      .catch(() => setError("Couldn't load your profile. Please try again."));
+
+    fetch(`${API}/history`, { headers })
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setRecent)
+      .catch(() => {});
+  }, [token]);
+
+  return (
+    <div className="profile-page">
+      <button className="link" onClick={onBack}>← Back to dashboard</button>
+      <h1 className="profile-title">Your profile</h1>
+
+      {error && <p className="error">{error}</p>}
+
+      {profile && (
+        <>
+          <div className="profile-card">
+            <div className="profile-name">{profile.name}</div>
+            <div className="muted">{profile.email}</div>
+            <div className="profile-meta">
+              <span>Signed in with: {profile.signInMethods.join(", ") || "n/a"}</span>
+              {profile.memberSince && (
+                <span>Member since: {new Date(profile.memberSince).toLocaleDateString()}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="stat-row">
+            <Stat label="Favourites" value={profile.favouritesCount} />
+            <Stat label="Saved comparisons" value={profile.comparisonsCount} />
+            <Stat label="Bikes viewed" value={profile.viewedCount} />
+          </div>
+        </>
+      )}
+
+      <p className="eyebrow">Recently viewed</p>
+      {recent.length === 0 && <p className="muted">Bikes you open will appear here.</p>}
+      <ul className="fav-list">
+        {recent.map((b) => (
+          <li key={b.id}>
+            <div>
+              <strong>{b.brand} {b.model}</strong>
+              <small>{b.year ?? ""} · {b.mileageKmpl ? `${b.mileageKmpl} km/l` : "mileage n/a"}</small>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div style={{ marginTop: 24 }}>
+        <button className="link" onClick={onSignOut}>Sign out</button>
+      </div>
+    </div>
+  );
+}

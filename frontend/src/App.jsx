@@ -5,6 +5,12 @@ import {
 } from "recharts";
 import Landing, { BikeIcon } from "./Landing";
 import Auth from "./Auth";
+import FavoriteButton from "./FavoriteButton";
+import FavoritesList from "./FavoritesList";
+import SavedComparisons from "./SavedComparisons";
+import ChatPanel from "./ChatPanel";
+import ViewTracker from "./ViewTracker";
+import ProfilePage from "./ProfilePage";
 import "./App.css";
 
 const FRIENDLY_ERROR =
@@ -173,7 +179,7 @@ export default function App() {
     setScreen("landing");
   }
 
-    // Only signed-in users can enter the dashboard
+  // Only signed-in users can enter the dashboard or profile
   if (screen === "landing") {
     return (
       <Landing
@@ -184,7 +190,7 @@ export default function App() {
     );
   }
 
-  if (screen !== "app" || !user) {
+  if (!user || (screen !== "app" && screen !== "profile")) {
     return (
       <Auth
         mode={screen === "register" ? "register" : "login"}
@@ -194,6 +200,15 @@ export default function App() {
           setUser(u);
           setScreen("app");
         }}
+      />
+    );
+  }
+
+  if (screen === "profile") {
+    return (
+      <ProfilePage
+        onBack={() => setScreen("app")}
+        onSignOut={signOut}
       />
     );
   }
@@ -215,6 +230,7 @@ export default function App() {
           </div>
           {user ? (
             <div className="user-box">
+              <button className="link" onClick={() => setScreen("profile")}>Profile</button>
               <span className="user-name">{user.name}</span>
               <button className="link" onClick={signOut}>Sign out</button>
             </div>
@@ -246,9 +262,15 @@ export default function App() {
               <PickerFields picker={other} brands={brands} loadingBrands={loadingBrands} idPrefix="other" />
             </>
           )}
+
+          <FavoritesList refreshKey={s?.id} />
+
+          <SavedComparisons aId={s?.id} bId={compareOn ? o?.id : null} />
         </aside>
 
         <main className="main">
+          {s && <ViewTracker bikeId={s.id} />}
+
           {main.stats && <BrandChart stats={main.stats} region={region} />}
 
           {main.loadingBike && (
@@ -262,7 +284,10 @@ export default function App() {
           {s && !main.loadingBike && (
             <section>
               <p className="eyebrow">Selected bike</p>
-              <h2 className="section-title">{s.brand} {s.model}</h2>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <h2 className="section-title">{s.brand} {s.model}</h2>
+                <FavoriteButton bikeId={s.id} />
+              </div>
               <div className="cards">
                 <Card label="Mileage" value={fmt(s.mileageKmpl, " km/l")} />
                 <Card label="CO₂ emission" value={fmt(s.co2GKm, " g/km")} sub={sourceLabel(s.co2Source)} />
@@ -286,6 +311,8 @@ export default function App() {
             {aiLoading ? "Analysing..." : "Analyse this bike"}
           </button>
           <pre className="analysis">{analysis}</pre>
+
+          {s && <ChatPanel key={s.id} bikeId={s.id} />}
         </aside>
       </div>
     </div>

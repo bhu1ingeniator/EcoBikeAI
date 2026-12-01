@@ -192,3 +192,104 @@ header { display: flex; justify-content: space-between; align-items: center; pad
   height: 1px;
   background: #dadce0;
 }
+.fav-btn {
+  padding: 8px 14px;
+  border: 1px solid #c8d6c8;
+  border-radius: 999px;
+  background: #fff;
+  color: #2d5a3d;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fav-btn.on {
+  background: #2d5a3d;
+  color: #fff;
+  border-color: #2d5a3d;
+}
+.fav-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.favs { margin-top: 24px; }
+.fav-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.fav-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5ebe5;
+}
+.fav-list small { display: block; color: #6b7b6b; }
+.chat { margin-top: 24px; }
+.chat-log {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+.chat-msg {
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.chat-msg.user {
+  align-self: flex-end;
+  background: #2d5a3d;
+  color: #fff;
+}
+.chat-msg.model {
+  align-self: flex-start;
+  background: #eef3ee;
+  color: #1f2d23;
+}
+.chat-form { display: flex; gap: 8px; margin-top: 8px; }
+.chat-form input { flex: 1; min-width: 0; }
+.profile-page { max-width: 880px; margin: 0 auto; padding: 24px 16px; }
+.profile-title { font-size: 28px; margin: 12px 0 16px; }
+.profile-card {
+  background: #fff;
+  border: 1px solid #e5ebe5;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.profile-name { font-size: 20px; font-weight: 700; }
+.profile-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #6b7b6b;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-tile {
+  background: #fff;
+  border: 1px solid #e5ebe5;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-tile strong { font-size: 24px; }
+.stat-tile span { color: #6b7b6b; font-size: 13px; }
+.profile-page .fav-list {
+  background: #fff;
+  border-radius: 12px;
+  padding: 4px 16px;
+}
+@media (max-width: 600px) {
+  .stat-row { grid-template-columns: 1fr; }
+}

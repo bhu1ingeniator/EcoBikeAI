@@ -1,5 +1,7 @@
 package com.ecobike.ecobike_backend;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -10,6 +12,8 @@ import org.springframework.web.client.RestClient;
 
 @Service
 public class GeminiService {
+
+    public record GroundedAnswer(String text, List<String> sourceUrls) {}
 
     private final RestClient client;
     private final String apiKey;
@@ -28,12 +32,21 @@ public class GeminiService {
         return apiKey != null && !apiKey.isBlank();
     }
 
-    // Retries up to 4 times when Google returns 503 (model busy)
     public String generate(String prompt) {
+        return withRetry(prompt, false).text();
+    }
+
+    // Uses Google Search so the answer reflects current web information
+    public GroundedAnswer generateWithSearch(String prompt) {
+        return withRetry(prompt, true);
+    }
+
+    // Retries up to 4 times when Google returns 503 (model busy)
+    private GroundedAnswer withRetry(String prompt, boolean search) {
         int attempt = 0;
         while (true) {
             try {
-                return callOnce(prompt);
+                return callOnce(prompt, search);
             } catch (HttpServerErrorException.ServiceUnavailable e) {
                 attempt++;
                 if (attempt >= 4) throw e;
@@ -48,10 +61,12 @@ public class GeminiService {
     }
 
     @SuppressWarnings("unchecked")
-    private String callOnce(String prompt) {
-        Map<String, Object> body = Map.of(
-                "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))
-        );
+    private GroundedAnswer callOnce(String prompt, boolean search) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))));
+        if (search) {
+            body.put("tools", List.of(Map.of("google_search", Map.of())));
+        }
 
         Map<String, Object> response = client.post()
                 .uri("/models/{model}:generateContent", model)
@@ -60,13 +75,41 @@ public class GeminiService {
                 .retrieve()
                 .body(Map.class);
 
+        if (response == null) throw new IllegalStateException("Gemini returned an empty response");
+
         List<Map<String, Object>> candidates = (List<Map<String, Object>>) response.get("candidates");
         if (candidates == null || candidates.isEmpty()) {
             throw new IllegalStateException("Gemini returned no answer");
         }
-        Map<String, Object> content = (Map<String, Object>) candidates.get(0).get("content");
-        List<Map<String, Object>> parts = (List<Map<String, Object>>) content.get("parts");
-        return (String) parts.get(0).get("text");
+        Map<String, Object> candidate = candidates.get(0);
+
+        StringBuilder text = new StringBuilder();
+        Map<String, Object> content = (Map<String, Object>) candidate.get("content");
+        if (content != null) {
+            List<Map<String, Object>> parts = (List<Map<String, Object>>) content.get("parts");
+            if (parts != null) {
+                for (Map<String, Object> part : parts) {
+                    Object t = part.get("text");
+                    if (t != null) text.append(t);
+                }
+            }
+        }
+
+        List<String> urls = new ArrayList<>();
+        Map<String, Object> meta = (Map<String, Object>) candidate.get("groundingMetadata");
+        if (meta != null) {
+            List<Map<String, Object>> chunks = (List<Map<String, Object>>) meta.get("groundingChunks");
+            if (chunks != null) {
+                for (Map<String, Object> chunk : chunks) {
+                    Map<String, Object> web = (Map<String, Object>) chunk.get("web");
+                    if (web != null && web.get("uri") != null) {
+                        urls.add(web.get("uri").toString());
+                    }
+                }
+            }
+        }
+
+        return new GroundedAnswer(text.toString(), urls);
     }
 
     public String analysisPrompt(BikeDto b) {

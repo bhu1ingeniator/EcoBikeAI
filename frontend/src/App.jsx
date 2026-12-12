@@ -412,7 +412,7 @@ function BrandChart({ stats, region }) {
           />
           <YAxis stroke="#94a3b8" />
           <Tooltip contentStyle={{ background: "#0f172a", border: "1px solid #334155" }} />
-          <Bar dataKey="co2" fill="#22c55e" name="CO₂ (g/km)" />
+          <Bar dataKey="co2" fill="#3b82f6" name="CO₂ (g/km)" />
         </BarChart>
       </ResponsiveContainer>
     </div>

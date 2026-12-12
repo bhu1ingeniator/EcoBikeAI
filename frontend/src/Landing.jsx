@@ -11,6 +11,16 @@ export function BikeIcon({ size = 22 }) {
   );
 }
 
+// Smoothly scroll to a section on this page instead of jumping
+function scrollToId(id) {
+  return (e) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${id}`);
+  };
+}
+
 export default function Landing({ onStart }) {
   return (
     <div className="lp">
@@ -20,9 +30,9 @@ export default function Landing({ onStart }) {
           EcoBike <span>AI</span>
         </div>
         <div className="lp-links">
-          <a href="#features">Features</a>
-          <a href="#about">About</a>
-          <a href="#technology">Technology</a>
+          <a href="#features" onClick={scrollToId("features")}>Features</a>
+          <a href="#about" onClick={scrollToId("about")}>About</a>
+          <a href="#technology" onClick={scrollToId("technology")}>Technology</a>
         </div>
         <div className="lp-nav-right">
           <button className="lp-signin" onClick={onStart}>Sign In</button>
@@ -40,7 +50,7 @@ export default function Landing({ onStart }) {
           </p>
           <div className="lp-actions">
             <button className="cta lg" onClick={onStart}>Explore Dashboard →</button>
-            <a className="ghost lg" href="#features">Discover Features</a>
+            <a className="ghost lg" href="#features" onClick={scrollToId("features")}>Discover Features</a>
           </div>
           <div className="lp-badges">
             <span>India & Global Data</span>
@@ -91,14 +101,31 @@ export default function Landing({ onStart }) {
         </div>
       </section>
 
+      <section id="technology" className="lp-features">
+        <p className="eyebrow">Technology</p>
+        <h2>Built with modern, production-ready tools.</h2>
+        <p className="lp-sub">
+          A Java backend, a React frontend, a real database and AI, all connected end to end.
+        </p>
+        <div className="lp-grid">
+          <Feature num="01" title="Backend"
+            text="Java 21, Spring Boot, Spring Security with JWT and Google sign-in, JPA and JDBC." />
+          <Feature num="02" title="Data"
+            text="PostgreSQL with over 26,000 bike records across the Indian and global markets." />
+          <Feature num="03" title="Frontend"
+            text="React, Vite and Recharts for interactive charts and comparisons." />
+          <Feature num="04" title="AI and Hosting"
+            text="Google Gemini for bike analysis and chat, hosted on Render and Vercel." />
+        </div>
+      </section>
+
       <section id="about" className="lp-cta-band">
         <h2>Make informed choices. Move towards a greener future.</h2>
         <p>EcoBike AI brings bike data and AI-powered analysis together in one place.</p>
         <button className="cta lg" onClick={onStart}>Start Exploring</button>
       </section>
 
-      <footer id="technology" className="lp-footer">
-        <p>Built with Java 21, Spring Boot, PostgreSQL, React and Google Gemini.</p>
+      <footer className="lp-footer">
         <p>© 2026 EcoBike AI. Built for smarter, more sustainable mobility.</p>
       </footer>
     </div>

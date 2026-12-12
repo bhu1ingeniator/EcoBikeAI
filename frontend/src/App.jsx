@@ -106,6 +106,8 @@ function useBikePicker(region, setError, withStats) {
 export default function App() {
   const [screen, setScreen] = useState("landing");
   const [user, setUser] = useState(null);
+  // True while we check a saved login token on page load
+  const [checking, setChecking] = useState(() => !!getToken());
   const [region, setRegion] = useState("INDIA");
   const [brands, setBrands] = useState([]);
   const [loadingBrands, setLoadingBrands] = useState(false);
@@ -118,11 +120,16 @@ export default function App() {
   const other = useBikePicker(region, setError, false);
 
   // On page load, if a saved login token is still valid, sign the user back in
+  // and go straight to the dashboard
   useEffect(() => {
     if (!getToken()) return;
     getJson("/auth/me")
-      .then((u) => setUser(u))
-      .catch(() => setToken(null));
+      .then((u) => {
+        setUser(u);
+        setScreen("app");
+      })
+      .catch(() => setToken(null))
+      .finally(() => setChecking(false));
   }, []);
 
   useEffect(() => {
@@ -177,6 +184,11 @@ export default function App() {
     setUser(null);
     setAnalysis("");
     setScreen("landing");
+  }
+
+  // Wait for the saved-login check before choosing a screen
+  if (checking) {
+    return <div className="empty"><span className="spinner" />Loading...</div>;
   }
 
   // Only signed-in users can enter the dashboard or profile

@@ -48,7 +48,9 @@ export default function Auth({ mode, onSwitch, onBack, onAuthed }) {
 
         <h1 className="auth-title">{isRegister ? "Create your account" : "Welcome back"}</h1>
         <p className="auth-sub">
-          {isRegister ? "Sign up to analyse bikes and save your favourites." : "Sign in to continue to your dashboard."}
+          {isRegister
+            ? "Sign up to analyse bikes and save your favourites."
+            : "Sign in to continue to your dashboard."}
         </p>
 
         <a className="auth-google" href={googleUrl}>
@@ -76,7 +78,13 @@ export default function Auth({ mode, onSwitch, onBack, onAuthed }) {
           </label>
           <label className="auth-field">
             <span>Password</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={isRegister ? 8 : undefined} />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={isRegister ? 8 : undefined}
+            />
           </label>
 
           {error && <p className="auth-error">{error}</p>}

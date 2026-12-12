@@ -297,3 +297,82 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 @media (max-width: 600px) {
   .stat-row { grid-template-columns: 1fr; }
 }
+
+/* Login and register page: clean, solid layout */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.auth-back {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+}
+.auth-back:hover { color: var(--text); }
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  color: var(--accent);
+}
+.auth-brand span { font-size: 20px; font-weight: 700; color: var(--text); }
+.auth-title { font-size: 26px; margin: 24px 0 6px; }
+.auth-sub { color: var(--muted); margin: 0 0 24px; font-size: 15px; line-height: 1.5; }
+.auth-form { display: flex; flex-direction: column; gap: 16px; margin-top: 0; }
+.auth-field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.auth-field span { color: var(--muted); font-size: 13px; }
+.auth-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: var(--panel2);
+  color: var(--text);
+}
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent-dark);
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+}
+.auth-btn:hover { background: var(--accent); }
+.auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.auth-link {
+  background: none;
+  border: none;
+  color: var(--accent-soft);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0;
+}
+.auth-link:hover { text-decoration: underline; }
+.auth-switch { text-align: center; color: var(--muted); margin: 22px 0 0; font-size: 14px; }
+.auth-divider span { color: var(--dim); }

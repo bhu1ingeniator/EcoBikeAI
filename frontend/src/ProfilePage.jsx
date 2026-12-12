@@ -31,25 +31,34 @@ export default function ProfilePage({ onBack, onSignOut }) {
       .catch(() => {});
   }, [token]);
 
+  const initial = profile?.name?.charAt(0).toUpperCase() || "?";
+
   return (
     <div className="profile-page">
-      <button className="link" onClick={onBack}>← Back to dashboard</button>
+      <div className="profile-top">
+        <button className="ghost" onClick={onBack}>← Back to dashboard</button>
+        <button className="ghost" onClick={onSignOut}>Sign out</button>
+      </div>
+
       <h1 className="profile-title">Your profile</h1>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="auth-error">{error}</p>}
 
       {profile && (
         <>
-          <div className="profile-card">
-            <div className="profile-name">{profile.name}</div>
-            <div className="muted">{profile.email}</div>
-            <div className="profile-meta">
-              <span>Signed in with: {profile.signInMethods.join(", ") || "n/a"}</span>
-              {profile.memberSince && (
-                <span>Member since: {new Date(profile.memberSince).toLocaleDateString()}</span>
-              )}
+          <section className="profile-card profile-header">
+            <div className="profile-avatar">{initial}</div>
+            <div>
+              <div className="profile-name">{profile.name}</div>
+              <div className="profile-email">{profile.email}</div>
+              <div className="profile-meta">
+                <span>Signed in with: {profile.signInMethods.join(", ") || "n/a"}</span>
+                {profile.memberSince && (
+                  <span>Member since: {new Date(profile.memberSince).toLocaleDateString()}</span>
+                )}
+              </div>
             </div>
-          </div>
+          </section>
 
           <div className="stat-row">
             <Stat label="Favourites" value={profile.favouritesCount} />
@@ -59,22 +68,20 @@ export default function ProfilePage({ onBack, onSignOut }) {
         </>
       )}
 
-      <p className="eyebrow">Recently viewed</p>
-      {recent.length === 0 && <p className="muted">Bikes you open will appear here.</p>}
-      <ul className="fav-list">
-        {recent.map((b) => (
-          <li key={b.id}>
-            <div>
-              <strong>{b.brand} {b.model}</strong>
-              <small>{b.year ?? ""} · {b.mileageKmpl ? `${b.mileageKmpl} km/l` : "mileage n/a"}</small>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div style={{ marginTop: 24 }}>
-        <button className="link" onClick={onSignOut}>Sign out</button>
-      </div>
+      <section className="profile-card">
+        <p className="eyebrow">Recently viewed</p>
+        {recent.length === 0 && <p className="muted">Bikes you open will appear here.</p>}
+        <ul className="fav-list">
+          {recent.map((b) => (
+            <li key={b.id}>
+              <div>
+                <strong>{b.brand} {b.model}</strong>
+                <small>{b.year ?? ""} · {b.mileageKmpl ? `${b.mileageKmpl} km/l` : "mileage n/a"}</small>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

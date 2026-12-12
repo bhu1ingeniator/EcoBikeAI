@@ -6,11 +6,11 @@ import {
 import Landing, { BikeIcon } from "./Landing";
 import Auth from "./Auth";
 import FavoriteButton from "./FavoriteButton";
+import SavedComparisons from "./SavedComparisons";
 import ChatPanel from "./ChatPanel";
 import ViewTracker from "./ViewTracker";
 import ProfilePage from "./ProfilePage";
 import "./App.css";
-import SavedComparisons from "./SavedComparisons";
 
 const FRIENDLY_ERROR =
   "Couldn't load data. The server may be waking up (free hosting), so please try again in a minute.";
@@ -115,6 +115,9 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [compareOn, setCompareOn] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [enrich, setEnrich] = useState(null);
+  const [enriching, setEnriching] = useState(false);
+  const [enrichError, setEnrichError] = useState("");
 
   const main = useBikePicker(region, setError, true);
   const other = useBikePicker(region, setError, false);
@@ -155,6 +158,23 @@ export default function App() {
     setAnalysis("");
     setChatOpen(false);
   }, [main.selected?.id]);
+
+  // Look up missing specs from the web for the selected bike (signed-in users only)
+  useEffect(() => {
+    setEnrich(null);
+    setEnrichError("");
+    if (!user || !main.selected) {
+      setEnriching(false);
+      return;
+    }
+    let cancelled = false;
+    setEnriching(true);
+    postJson(`/ai/bikes/${main.selected.id}/enrich`, {})
+      .then((d) => { if (!cancelled) setEnrich(d); })
+      .catch((e) => { if (!cancelled) setEnrichError(e.message || "Lookup failed"); })
+      .finally(() => { if (!cancelled) setEnriching(false); });
+    return () => { cancelled = true; };
+  }, [main.selected?.id, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function analyze() {
     if (!user) {
@@ -229,6 +249,18 @@ export default function App() {
   const s = main.selected;
   const o = other.selected;
 
+  // Use the dataset value when present, otherwise the web-sourced value
+  const webVal = (dataVal, key) => (dataVal != null ? dataVal : (enrich?.[key] ?? null));
+  const webTag = (dataVal, key) => (dataVal == null && enrich?.[key] != null ? (enrich.live === false ? "AI estimate" : "From web") : undefined);
+  const mileage = s ? webVal(s.mileageKmpl, "mileageKmpl") : null;
+  // CO₂ for petrol bikes: about 2310 g of CO₂ per litre burned
+  const derivedCo2 = s && s.co2GKm == null && mileage && s.fuelType === "Petrol"
+    ? Math.round(2310 / mileage)
+    : null;
+  const webFound = enrich && [
+    enrich.powerHp, enrich.weightKg, enrich.fuelTankL, enrich.mileageKmpl, enrich.transmission,
+  ].some((v) => v != null);
+
   return (
     <div className="app">
       <header>
@@ -275,7 +307,7 @@ export default function App() {
               <PickerFields picker={other} brands={brands} loadingBrands={loadingBrands} idPrefix="other" />
             </>
           )}
-                    {compareOn && s && o && (
+          {compareOn && s && o && (
             <SavedComparisons aId={s.id} bId={o.id} showList={false} />
           )}
         </aside>
@@ -301,11 +333,38 @@ export default function App() {
                 <FavoriteButton bikeId={s.id} />
               </div>
               <div className="cards">
-                <Card label="Mileage" value={fmt(s.mileageKmpl, " km/l")} />
-                <Card label="CO₂ emission" value={fmt(s.co2GKm, " g/km")} sub={sourceLabel(s.co2Source)} />
+                <Card label="Mileage" value={fmt(mileage, " km/l")} sub={webTag(s.mileageKmpl, "mileageKmpl")} />
+                <Card
+                  label="CO₂ emission"
+                  value={fmt(s.co2GKm ?? derivedCo2, " g/km")}
+                  sub={s.co2GKm != null ? sourceLabel(s.co2Source) : derivedCo2 != null ? "Estimated from mileage" : undefined}
+                />
                 <Card label="Engine" value={fmt(s.engineCc, " cc")} />
+                <Card label="Power" value={fmt(webVal(s.powerHp, "powerHp"), " hp")} sub={webTag(s.powerHp, "powerHp")} />
+                <Card label="Weight" value={fmt(webVal(s.weightKg, "weightKg"), " kg")} sub={webTag(s.weightKg, "weightKg")} />
+                <Card label="Fuel tank" value={fmt(webVal(s.fuelTankL, "fuelTankL"), " L")} sub={webTag(s.fuelTankL, "fuelTankL")} />
+                <Card label="Fuel type" value={fmt(s.fuelType)} />
+                <Card label="Transmission" value={fmt(webVal(s.transmission, "transmission"))} sub={webTag(s.transmission, "transmission")} />
+                <Card label="Category" value={fmt(s.category)} />
                 <Card label="Price" value={priceOf(s)} />
               </div>
+
+              {enriching && (
+                <p className="muted"><span className="spinner" />Looking up missing details on the web…</p>
+              )}
+              {!user && <p className="muted">Sign in to fill in missing details from the web.</p>}
+              {enrichError && <p className="muted">Couldn't fill details from the web: {enrichError}</p>}
+              {enrich && !enrichError && !webFound && (
+                <p className="muted">No specs were found on the web for this bike.</p>
+              )}
+              {enrich && enrich.sources.length > 0 && (
+                <p className="muted">
+                  Web sources:{" "}
+                  {enrich.sources.slice(0, 4).map((u, i) => (
+                    <a key={u} href={u} target="_blank" rel="noreferrer" style={{ marginRight: 8 }}>[{i + 1}]</a>
+                  ))}
+                </p>
+              )}
             </section>
           )}
 

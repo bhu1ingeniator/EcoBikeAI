@@ -21,6 +21,7 @@ public class BikeEnrichment {
     private Double powerHp;
     private Double weightKg;
     private Double fuelTankL;
+    private Double mileageKmpl;
     private String transmission;
 
     @Column(columnDefinition = "TEXT")
@@ -34,6 +35,8 @@ public class BikeEnrichment {
 
     @Column(columnDefinition = "TEXT")
     private String sources;   // one URL per line
+
+    private Boolean live;     // true = live web search, false = AI knowledge estimate
 
     private Instant fetchedAt;
 }

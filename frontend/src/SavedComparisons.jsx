@@ -14,8 +14,9 @@ function compareRows(a, b) {
   ];
 }
 
-// Save the current pair, and list/view/remove saved pairs. Hidden when signed out.
-export default function SavedComparisons({ aId, bId }) {
+// Save the current pair (dashboard) and list/view/remove saved pairs (profile).
+// showList=false shows only the Save button.
+export default function SavedComparisons({ aId, bId, showList = true }) {
   const [items, setItems] = useState([]);
   const [message, setMessage] = useState("");
   const [openId, setOpenId] = useState(null);
@@ -72,51 +73,55 @@ export default function SavedComparisons({ aId, bId }) {
 
   return (
     <div className="favs">
-      <p className="eyebrow">Saved comparisons</p>
+      {showList && <p className="eyebrow">Saved comparisons</p>}
 
       {canSave && (
         <button className="cta" onClick={save}>Save this comparison</button>
       )}
       {message && <p className="muted">{message}</p>}
 
-      {items.length === 0 && <p className="muted">No saved comparisons yet.</p>}
+      {showList && (
+        <>
+          {items.length === 0 && <p className="muted">No saved comparisons yet.</p>}
 
-      <ul className="fav-list">
-        {items.map((c) => (
-          <li key={c.id}>
-            <div>
-              <strong>{c.a.model} vs {c.b.model}</strong>
-              <small>{c.a.brand} · {c.b.brand}</small>
-            </div>
-            <span>
-              <button className="link" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
-                {openId === c.id ? "Hide" : "View"}
-              </button>{" "}
-              <button className="link" onClick={() => remove(c.id)}>Remove</button>
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {current && (
-        <table className="compare" style={{ marginTop: 8, fontSize: 13 }}>
-          <thead>
-            <tr>
-              <th></th>
-              <th>{current.a.model}</th>
-              <th>{current.b.model}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {compareRows(current.a, current.b).map(([label, x, y]) => (
-              <tr key={label}>
-                <td>{label}</td>
-                <td>{x}</td>
-                <td>{y}</td>
-              </tr>
+          <ul className="fav-list">
+            {items.map((c) => (
+              <li key={c.id}>
+                <div>
+                  <strong>{c.a.model} vs {c.b.model}</strong>
+                  <small>{c.a.brand} · {c.b.brand}</small>
+                </div>
+                <span>
+                  <button className="link" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
+                    {openId === c.id ? "Hide" : "View"}
+                  </button>{" "}
+                  <button className="link" onClick={() => remove(c.id)}>Remove</button>
+                </span>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ul>
+
+          {current && (
+            <table className="compare" style={{ marginTop: 8, fontSize: 13 }}>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>{current.a.model}</th>
+                  <th>{current.b.model}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {compareRows(current.a, current.b).map(([label, x, y]) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    <td>{x}</td>
+                    <td>{y}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
       )}
     </div>
   );

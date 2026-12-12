@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { API, getToken } from "./api";
+import FavoritesList from "./FavoritesList";
+import SavedComparisons from "./SavedComparisons";
 
 function Stat({ label, value }) {
   return (
@@ -81,6 +83,14 @@ export default function ProfilePage({ onBack, onSignOut }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="profile-card">
+        <FavoritesList />
+      </section>
+
+      <section className="profile-card">
+        <SavedComparisons aId={null} bId={null} />
       </section>
     </div>
   );

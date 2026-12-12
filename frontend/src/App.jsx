@@ -6,12 +6,11 @@ import {
 import Landing, { BikeIcon } from "./Landing";
 import Auth from "./Auth";
 import FavoriteButton from "./FavoriteButton";
-import FavoritesList from "./FavoritesList";
-import SavedComparisons from "./SavedComparisons";
 import ChatPanel from "./ChatPanel";
 import ViewTracker from "./ViewTracker";
 import ProfilePage from "./ProfilePage";
 import "./App.css";
+import SavedComparisons from "./SavedComparisons";
 
 const FRIENDLY_ERROR =
   "Couldn't load data. The server may be waking up (free hosting), so please try again in a minute.";
@@ -115,6 +114,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [compareOn, setCompareOn] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const main = useBikePicker(region, setError, true);
   const other = useBikePicker(region, setError, false);
@@ -153,6 +153,7 @@ export default function App() {
 
   useEffect(() => {
     setAnalysis("");
+    setChatOpen(false);
   }, [main.selected?.id]);
 
   async function analyze() {
@@ -274,16 +275,15 @@ export default function App() {
               <PickerFields picker={other} brands={brands} loadingBrands={loadingBrands} idPrefix="other" />
             </>
           )}
-
-          <FavoritesList refreshKey={s?.id} />
-
-          <SavedComparisons aId={s?.id} bId={compareOn ? o?.id : null} />
+                    {compareOn && s && o && (
+            <SavedComparisons aId={s.id} bId={o.id} showList={false} />
+          )}
         </aside>
 
         <main className="main">
           {s && <ViewTracker bikeId={s.id} />}
 
-          {main.stats && <BrandChart stats={main.stats} region={region} />}
+          {s && main.stats && <BrandChart stats={main.stats} region={region} />}
 
           {main.loadingBike && (
             <div className="empty"><span className="spinner" />Loading bike details...</div>
@@ -304,11 +304,6 @@ export default function App() {
                 <Card label="Mileage" value={fmt(s.mileageKmpl, " km/l")} />
                 <Card label="CO₂ emission" value={fmt(s.co2GKm, " g/km")} sub={sourceLabel(s.co2Source)} />
                 <Card label="Engine" value={fmt(s.engineCc, " cc")} />
-                <Card label="Power" value={fmt(s.powerHp, " hp")} />
-                <Card label="Weight" value={fmt(s.weightKg, " kg")} />
-                <Card label="Fuel tank" value={fmt(s.fuelTankL, " L")} />
-                <Card label="Fuel type" value={fmt(s.fuelType)} />
-                <Card label="Category" value={fmt(s.category)} />
                 <Card label="Price" value={priceOf(s)} />
               </div>
             </section>
@@ -324,7 +319,12 @@ export default function App() {
           </button>
           <pre className="analysis">{analysis}</pre>
 
-          {s && <ChatPanel key={s.id} bikeId={s.id} />}
+          {s && (
+            <button className="ghost" onClick={() => setChatOpen(!chatOpen)}>
+              {chatOpen ? "Hide chat" : "Ask about this bike"}
+            </button>
+          )}
+          {s && chatOpen && <ChatPanel key={s.id} bikeId={s.id} />}
         </aside>
       </div>
     </div>

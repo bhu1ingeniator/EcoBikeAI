@@ -67,20 +67,49 @@ export default function Landing({ onStart }) {
             <span className="lp-hc-icon"><BikeIcon /></span>
           </div>
           <div className="lp-hc-grid">
-            <div className="lp-mini">
+            <button className="lp-mini" onClick={scrollToId("compare")}>
               <span>Mileage Analytics</span>
               <strong>Compare</strong>
               <small>Across bike models</small>
-            </div>
-            <div className="lp-mini">
+            </button>
+            <button className="lp-mini" onClick={scrollToId("discover")}>
               <span>AI Suggestions</span>
               <strong>Discover</strong>
               <small>Smarter bike choices</small>
-            </div>
+            </button>
           </div>
           <div className="lp-hc-strip">
             <strong>Explore sustainable mobility</strong>
             <small>Compare specifications and environmental estimates.</small>
+          </div>
+        </div>
+      </section>
+
+      <section id="explore" className="lp-features">
+        <p className="eyebrow">Compare and Discover</p>
+        <h2>Two ways to explore bikes.</h2>
+        <p className="lp-sub">Start with any bike, then compare it with another or explore its whole brand.</p>
+        <div className="lp-grid">
+          <div id="compare" className="lp-card">
+            <span className="lp-num">COMPARE</span>
+            <h3>Compare two bikes side by side</h3>
+            <ul className="lp-list">
+              <li>Pick a bike, then click "+ Compare with another bike".</li>
+              <li>See mileage, CO₂ emission, engine, power, weight, fuel tank, fuel type, category and price in one table.</li>
+              <li>Save a comparison and reopen it later from your profile.</li>
+            </ul>
+            <button className="cta" onClick={onStart}>Open Compare</button>
+          </div>
+          <div id="discover" className="lp-card">
+            <span className="lp-num">DISCOVER</span>
+            <h3>Explore a brand and its bikes</h3>
+            <ul className="lp-list">
+              <li>Choose a brand to see a CO₂ chart of its models, lowest first.</li>
+              <li>Switch between the India and Global datasets.</li>
+              <li>Get an AI analysis of any bike and ask questions in the chat.</li>
+              <li>Save favourites and see your recently viewed bikes on your profile.</li>
+            </ul>
+            <button className="cta" onClick={onStart}>Open Discover</button>
           </div>
         </div>
       </section>

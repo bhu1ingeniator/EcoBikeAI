@@ -425,3 +425,20 @@ header { display: flex; justify-content: space-between; align-items: center; pad
   .stat-row { grid-template-columns: 1fr; }
   .profile-header { align-items: flex-start; }
 }
+
+/* Landing: clickable hero cards and feature detail lists */
+button.lp-mini {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+button.lp-mini:hover { border-color: var(--accent); }
+.lp-list {
+  margin: 0 0 28px;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+#compare, #discover { scroll-margin-top: 24px; }

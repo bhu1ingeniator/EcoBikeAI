@@ -171,11 +171,29 @@ export default function App() {
     let cancelled = false;
     setEnriching(true);
     postJson(`/ai/bikes/${main.selected.id}/enrich`, {})
-      .then((d) => { if (cancelled) return; setEnrich(d); getJson("/bikes/" + main.selected.id).then((b) => { if (!cancelled) main.setSelected(b); }).catch(() => {}); })
+      .then((d) => {
+        if (cancelled) return;
+        setEnrich(d);
+        // Reload the bike so the side-by-side table gets the saved values too
+        getJson(`/bikes/${main.selected.id}`)
+          .then((b) => { if (!cancelled) main.setSelected(b); })
+          .catch(() => {});
+      })
       .catch((e) => { if (!cancelled) setEnrichError(e.message || "Lookup failed"); })
       .finally(() => { if (!cancelled) setEnriching(false); });
     return () => { cancelled = true; };
   }, [main.selected?.id, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Look up missing specs for the bike in the compare slot too (signed-in users only)
+  useEffect(() => {
+    if (!user || !other.selected) return;
+    let cancelled = false;
+    postJson(`/ai/bikes/${other.selected.id}/enrich`, {})
+      .then(() => getJson(`/bikes/${other.selected.id}`))
+      .then((b) => { if (!cancelled) other.setSelected(b); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [other.selected?.id, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function analyze() {
     if (!user) {
@@ -252,7 +270,7 @@ export default function App() {
 
   // Use the dataset value when present, otherwise the web-sourced value
   const webVal = (dataVal, key) => (dataVal != null ? dataVal : (enrich?.[key] ?? null));
-    const webTag = (dataVal, key) => {
+  const webTag = (dataVal, key) => {
     if (dataVal != null && s?.webFields?.includes(key)) return s.webLive === false ? "AI estimate" : "From web";
     if (dataVal == null && enrich?.[key] != null) return enrich.live === false ? "AI estimate" : "From web";
     return undefined;
@@ -499,7 +517,7 @@ function CompareTable({ a, b }) {
   return (
     <div className="chart-card">
       <p className="eyebrow">Side by side</p>
-            <p className="muted">Values from web lookups or AI estimates are included.</p>
+      <p className="muted">Values from web lookups or AI estimates are included.</p>
       <div className="table-wrap">
         <table className="compare">
           <thead>

@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -61,7 +62,13 @@ public class ViewHistoryController {
             return h;
         });
         entry.setViewedAt(Instant.now());
-        history.save(entry);
+
+        try {
+            history.save(entry);
+        } catch (DataIntegrityViolationException e) {
+            // Two requests for the same bike arrived at the same moment. The row
+            // already exists, so the view is recorded and there is nothing to fix.
+        }
         return ResponseEntity.ok(Map.of("ok", true));
     }
 

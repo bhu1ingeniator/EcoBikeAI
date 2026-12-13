@@ -99,7 +99,7 @@ function useBikePicker(region, setError, withStats) {
 
   return {
     brand, setBrand, models, modelText, onModelInput, loadingModels,
-    variants, selected, onVariantChange, loadingBike, stats,
+    variants, selected, setSelected, onVariantChange, loadingBike, stats,
   };
 }
 
@@ -171,7 +171,7 @@ export default function App() {
     let cancelled = false;
     setEnriching(true);
     postJson(`/ai/bikes/${main.selected.id}/enrich`, {})
-      .then((d) => { if (!cancelled) setEnrich(d); })
+      .then((d) => { if (cancelled) return; setEnrich(d); getJson("/bikes/" + main.selected.id).then((b) => { if (!cancelled) main.setSelected(b); }).catch(() => {}); })
       .catch((e) => { if (!cancelled) setEnrichError(e.message || "Lookup failed"); })
       .finally(() => { if (!cancelled) setEnriching(false); });
     return () => { cancelled = true; };

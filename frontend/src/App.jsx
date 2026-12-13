@@ -252,7 +252,11 @@ export default function App() {
 
   // Use the dataset value when present, otherwise the web-sourced value
   const webVal = (dataVal, key) => (dataVal != null ? dataVal : (enrich?.[key] ?? null));
-  const webTag = (dataVal, key) => (dataVal == null && enrich?.[key] != null ? (enrich.live === false ? "AI estimate" : "From web") : undefined);
+    const webTag = (dataVal, key) => {
+    if (dataVal != null && s?.webFields?.includes(key)) return s.webLive === false ? "AI estimate" : "From web";
+    if (dataVal == null && enrich?.[key] != null) return enrich.live === false ? "AI estimate" : "From web";
+    return undefined;
+  };
   const mileage = s ? webVal(s.mileageKmpl, "mileageKmpl") : null;
   // CO₂ for petrol bikes: about 2310 g of CO₂ per litre burned
   const derivedCo2 = s && s.co2GKm == null && mileage && s.fuelType === "Petrol"
@@ -495,6 +499,7 @@ function CompareTable({ a, b }) {
   return (
     <div className="chart-card">
       <p className="eyebrow">Side by side</p>
+            <p className="muted">Values from web lookups or AI estimates are included.</p>
       <div className="table-wrap">
         <table className="compare">
           <thead>

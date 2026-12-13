@@ -69,9 +69,9 @@ public class AiController {
         return """
                 You are an eco-mobility advisor. Analyse this two-wheeler.
                 Use the dataset values first. Where a dataset value is "unknown", use the web facts if they have one.
-                Web facts are marked with their source in brackets. Keep those brackets in your answer.
-                Do not invent numbers. If no source has a value, say the data is not available.
-                 Write plain text only. Do not use markdown symbols such as #, * or -.
+                Values with a source in brackets came from the web. Keep those brackets in your answer.
+                Do not invent numbers or facts that are not listed below. If no source has a value, say the data is not available.
+                Write plain text only. Do not use markdown symbols such as #, * or -.
 
                 Bike: %s %s (%s, %s)
                 Category: %s
@@ -101,12 +101,12 @@ public class AiController {
                 """.formatted(
                 b.brand(), b.model(), b.region(), b.year() == null ? "year unknown" : b.year(),
                 or(b.category()),
-                pick(b.engineCc(), null, " cc", tag),
-                pick(b.powerHp(), wPower, " hp", tag),
-                pick(b.weightKg(), wWeight, " kg", tag),
-                pick(b.fuelTankL(), wFuelTank, " L", tag),
-                or(b.fuelType()), pick(b.transmission(), wTransmission, "", tag),
-                pick(b.mileageKmpl(), wMileage, " km/l", tag),
+                pick(b.engineCc(), "engineCc", b, null, " cc", tag),
+                pick(b.powerHp(), "powerHp", b, wPower, " hp", tag),
+                pick(b.weightKg(), "weightKg", b, wWeight, " kg", tag),
+                pick(b.fuelTankL(), "fuelTankL", b, wFuelTank, " L", tag),
+                or(b.fuelType()), pick(b.transmission(), "transmission", b, wTransmission, "", tag),
+                pick(b.mileageKmpl(), "mileageKmpl", b, wMileage, " km/l", tag),
                 or(b.co2GKm()), or(b.co2Source()),
                 or(b.price()), or(b.currency()),
                 note(wMaintenance, tag),
@@ -114,8 +114,15 @@ public class AiController {
                 note(wAlternatives, tag));
     }
 
-    private static String pick(Object dataVal, Object webVal, String unit, String tag) {
-        if (dataVal != null) return dataVal + unit;
+    // dataVal is the value after BikeService merged in web data.
+    // If the key is listed in webFields, the value came from the web, so tag it.
+    private static String pick(Object dataVal, String key, BikeDto b, Object webVal, String unit, String tag) {
+        if (dataVal != null) {
+            boolean fromWeb = b.webFields() != null && b.webFields().contains(key);
+            if (!fromWeb) return dataVal + unit;
+            String webTag = Boolean.FALSE.equals(b.webLive()) ? "AI estimate" : "live web data";
+            return dataVal + unit + " [" + webTag + "]";
+        }
         if (webVal != null) return webVal + unit + " [" + tag + "]";
         return "unknown";
     }
@@ -127,4 +134,4 @@ public class AiController {
     private static String or(Object v) {
         return v == null ? "unknown" : v.toString();
     }
-}
+}   

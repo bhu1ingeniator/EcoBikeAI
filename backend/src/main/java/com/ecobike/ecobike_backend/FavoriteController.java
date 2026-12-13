@@ -21,13 +21,16 @@ public class FavoriteController {
     private final FavoriteRepository favorites;
     private final AppUserRepository users;
     private final BikeRepository bikes;
+    private final BikeService bikeService;
 
     public FavoriteController(FavoriteRepository favorites,
                               AppUserRepository users,
-                              BikeRepository bikes) {
+                              BikeRepository bikes,
+                              BikeService bikeService) {
         this.favorites = favorites;
         this.users = users;
         this.bikes = bikes;
+        this.bikeService = bikeService;
     }
 
     // Returns the logged-in user's id, or empty if not signed in
@@ -42,7 +45,7 @@ public class FavoriteController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Please sign in first"));
     }
 
-    // All favourite bikes for the logged-in user (full bike details)
+    // All favourite bikes for the logged-in user (full bike details, with web data filled in)
     @GetMapping
     public ResponseEntity<?> list(Authentication auth) {
         Optional<Long> uid = currentUserId(auth);
@@ -51,9 +54,7 @@ public class FavoriteController {
         List<Long> bikeIds = favorites.findByUserIdOrderByCreatedAtDesc(uid.get())
                 .stream().map(Favorite::getBikeId).toList();
 
-        List<BikeDto> result = bikes.findAllById(bikeIds).stream()
-                .map(BikeDto::from)
-                .toList();
+        List<BikeDto> result = bikeService.byIds(bikeIds);
         return ResponseEntity.ok(result);
     }
 

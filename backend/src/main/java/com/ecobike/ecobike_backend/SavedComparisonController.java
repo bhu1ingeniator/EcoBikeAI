@@ -1,5 +1,6 @@
 package com.ecobike.ecobike_backend;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,13 +29,16 @@ public class SavedComparisonController {
     private final SavedComparisonRepository comparisons;
     private final AppUserRepository users;
     private final BikeRepository bikes;
+    private final BikeService bikeService;
 
     public SavedComparisonController(SavedComparisonRepository comparisons,
                                      AppUserRepository users,
-                                     BikeRepository bikes) {
+                                     BikeRepository bikes,
+                                     BikeService bikeService) {
         this.comparisons = comparisons;
         this.users = users;
         this.bikes = bikes;
+        this.bikeService = bikeService;
     }
 
     private Optional<Long> currentUserId(Authentication auth) {
@@ -59,8 +63,9 @@ public class SavedComparisonController {
                 .flatMap(r -> Stream.of(r.getBikeAId(), r.getBikeBId()))
                 .collect(Collectors.toSet());
 
-        Map<Long, BikeDto> byId = bikes.findAllById(bikeIds).stream()
-                .collect(Collectors.toMap(Bike::getId, BikeDto::from));
+        // Full bike details with web data filled in
+        Map<Long, BikeDto> byId = bikeService.byIds(new ArrayList<>(bikeIds)).stream()
+                .collect(Collectors.toMap(BikeDto::id, d -> d));
 
         List<SavedComparisonDto> result = rows.stream()
                 .map(r -> new SavedComparisonDto(r.getId(), byId.get(r.getBikeAId()), byId.get(r.getBikeBId())))

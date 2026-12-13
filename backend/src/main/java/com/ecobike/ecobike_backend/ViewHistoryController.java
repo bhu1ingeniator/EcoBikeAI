@@ -23,13 +23,16 @@ public class ViewHistoryController {
     private final ViewHistoryRepository history;
     private final AppUserRepository users;
     private final BikeRepository bikes;
+    private final BikeService bikeService;
 
     public ViewHistoryController(ViewHistoryRepository history,
                                  AppUserRepository users,
-                                 BikeRepository bikes) {
+                                 BikeRepository bikes,
+                                 BikeService bikeService) {
         this.history = history;
         this.users = users;
         this.bikes = bikes;
+        this.bikeService = bikeService;
     }
 
     private Optional<Long> currentUserId(Authentication auth) {
@@ -75,8 +78,9 @@ public class ViewHistoryController {
                 .map(ViewHistory::getBikeId)
                 .toList();
 
-        Map<Long, BikeDto> byId = bikes.findAllById(ids).stream()
-                .collect(Collectors.toMap(Bike::getId, BikeDto::from));
+        // Full bike details with web data filled in
+        Map<Long, BikeDto> byId = bikeService.byIds(ids).stream()
+                .collect(Collectors.toMap(BikeDto::id, d -> d));
 
         List<BikeDto> result = ids.stream()
                 .map(byId::get)

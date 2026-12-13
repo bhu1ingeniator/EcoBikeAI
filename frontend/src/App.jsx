@@ -10,6 +10,7 @@ import SavedComparisons from "./SavedComparisons";
 import ChatPanel from "./ChatPanel";
 import ViewTracker from "./ViewTracker";
 import ProfilePage from "./ProfilePage";
+import BikeImage from "./BikeImage";
 import "./App.css";
 
 const FRIENDLY_ERROR =
@@ -328,6 +329,7 @@ export default function App() {
           {s && !main.loadingBike && (
             <section>
               <p className="eyebrow">Selected bike</p>
+              <BikeImage bikeId={s.id} />
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                 <h2 className="section-title">{s.brand} {s.model}</h2>
                 <FavoriteButton bikeId={s.id} />

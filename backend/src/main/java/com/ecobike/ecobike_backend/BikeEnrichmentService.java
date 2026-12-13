@@ -1,6 +1,7 @@
 package com.ecobike.ecobike_backend;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -15,6 +16,9 @@ import tools.jackson.databind.ObjectMapper;
 public class BikeEnrichmentService {
 
     private static final Pattern NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?");
+
+    // How long to remember that the web had nothing for a bike before asking again
+    private static final int NOT_FOUND_DAYS = 7;
 
     public record Enrichment(Long bikeId, Double powerHp, Double weightKg, Double fuelTankL,
                              Double mileageKmpl, String transmission, String maintenance,
@@ -32,10 +36,13 @@ public class BikeEnrichmentService {
         this.gemini = gemini;
     }
 
-    // Returns cached facts, or looks them up once and caches them
+    // Returns cached facts, or looks them up and caches the result
     public Enrichment get(Long bikeId) {
         BikeEnrichment cached = repo.findById(bikeId).orElse(null);
-        if (cached != null) return toDto(cached);
+        // Use the cache if it has specs, or if it is a recent "nothing found" result
+        if (cached != null && (hasAnySpec(cached) || !isStale(cached))) {
+            return toDto(cached);
+        }
 
         BikeDto bike = bikes.byId(bikeId);
 
@@ -66,8 +73,10 @@ public class BikeEnrichmentService {
         e.setLive(live);
         e.setFetchedAt(Instant.now());
 
-        // Save only when something useful was found, so a bad answer is retried next time
-        if (hasAnySpec(e)) repo.save(e);
+        // Save every answer that parsed correctly. A "nothing found" answer is kept
+        // for NOT_FOUND_DAYS so the same bike is not sent to Gemini on every open.
+        // (If Gemini fails or the answer is unreadable, an exception is thrown above and nothing is saved.)
+        repo.save(e);
 
         return toDto(e);
     }
@@ -75,6 +84,11 @@ public class BikeEnrichmentService {
     private static boolean hasAnySpec(BikeEnrichment e) {
         return e.getPowerHp() != null || e.getWeightKg() != null || e.getFuelTankL() != null
                 || e.getMileageKmpl() != null || e.getTransmission() != null;
+    }
+
+    private static boolean isStale(BikeEnrichment e) {
+        return e.getFetchedAt() == null
+                || e.getFetchedAt().isBefore(Instant.now().minus(NOT_FOUND_DAYS, ChronoUnit.DAYS));
     }
 
     private String prompt(BikeDto b, boolean live) {

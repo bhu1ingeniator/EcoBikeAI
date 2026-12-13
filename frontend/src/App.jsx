@@ -119,6 +119,9 @@ export default function App() {
   const [enrich, setEnrich] = useState(null);
   const [enriching, setEnriching] = useState(false);
   const [enrichError, setEnrichError] = useState("");
+  const [otherEnrich, setOtherEnrich] = useState(null);
+  const [otherEnriching, setOtherEnriching] = useState(false);
+  const [otherEnrichError, setOtherEnrichError] = useState("");
 
   const main = useBikePicker(region, setError, true);
   const other = useBikePicker(region, setError, false);
@@ -186,12 +189,24 @@ export default function App() {
 
   // Look up missing specs for the bike in the compare slot too (signed-in users only)
   useEffect(() => {
-    if (!user || !other.selected) return;
+    setOtherEnrich(null);
+    setOtherEnrichError("");
+    if (!user || !other.selected) {
+      setOtherEnriching(false);
+      return;
+    }
     let cancelled = false;
+    setOtherEnriching(true);
     postJson(`/ai/bikes/${other.selected.id}/enrich`, {})
-      .then(() => getJson(`/bikes/${other.selected.id}`))
-      .then((b) => { if (!cancelled) other.setSelected(b); })
-      .catch(() => {});
+      .then((d) => {
+        if (cancelled) return;
+        setOtherEnrich(d);
+        // Reload the bike so the side-by-side table gets the saved values
+        return getJson(`/bikes/${other.selected.id}`)
+          .then((b) => { if (!cancelled) other.setSelected(b); });
+      })
+      .catch((e) => { if (!cancelled) setOtherEnrichError(e.message || "Lookup failed"); })
+      .finally(() => { if (!cancelled) setOtherEnriching(false); });
     return () => { cancelled = true; };
   }, [other.selected?.id, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -282,6 +297,10 @@ export default function App() {
     : null;
   const webFound = enrich && [
     enrich.powerHp, enrich.weightKg, enrich.fuelTankL, enrich.mileageKmpl, enrich.transmission,
+  ].some((v) => v != null);
+  const otherFound = otherEnrich && [
+    otherEnrich.powerHp, otherEnrich.weightKg, otherEnrich.fuelTankL,
+    otherEnrich.mileageKmpl, otherEnrich.transmission,
   ].some((v) => v != null);
 
   return (
@@ -390,6 +409,21 @@ export default function App() {
                 </p>
               )}
             </section>
+          )}
+
+          {compareOn && o && (
+            <div className="compare-status">
+              {otherEnriching && (
+                <p className="muted"><span className="spinner" />Looking up {o.brand} {o.model} on the web…</p>
+              )}
+              {!user && <p className="muted">Sign in to fill in missing details for the compare bike.</p>}
+              {otherEnrichError && (
+                <p className="muted">Couldn't fill details for {o.brand} {o.model}: {otherEnrichError}</p>
+              )}
+              {otherEnrich && !otherEnrichError && !otherFound && (
+                <p className="muted">No specs were found on the web for {o.brand} {o.model}.</p>
+              )}
+            </div>
           )}
 
           {compareOn && s && o && <CompareTable a={s} b={o} />}

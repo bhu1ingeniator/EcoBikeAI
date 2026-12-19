@@ -34,6 +34,10 @@ public class LoginNotifier {
         if (apiKey.isBlank() || notifyEmail.isBlank()) {
             return;
         }
+        // Skip your own sign-ins: you only want to hear about other users
+        if (userEmail != null && userEmail.equalsIgnoreCase(notifyEmail)) {
+            return;
+        }
         try {
             String text = "A user signed in to EcoBike AI.\n\n"
                     + "Name: " + userName + "\n"
@@ -48,7 +52,7 @@ public class LoginNotifier {
                     .body(Map.of(
                             "from", "EcoBike AI <onboarding@resend.dev>",
                             "to", List.of(notifyEmail),
-                            "subject", "EcoBike AI: someone signed in",
+                            "subject", "EcoBike AI: " + userName + " signed in",
                             "text", text
                     ))
                     .retrieve()

@@ -40,7 +40,7 @@ export default function FavoriteButton({ bikeId }) {
 
   return (
     <button
-      className={`fav-btn${saved ? " on" : ""}`}
+      className={`fav-btn${saved ? " on" : ""}`}  
       onClick={toggle}
       disabled={busy}
       aria-pressed={saved}

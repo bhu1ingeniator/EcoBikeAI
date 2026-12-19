@@ -11,6 +11,7 @@ import ChatPanel from "./ChatPanel";
 import ViewTracker from "./ViewTracker";
 import ProfilePage from "./ProfilePage";
 import BikeImage from "./BikeImage";
+import AdminPage from "./AdminPage";
 import "./App.css";
 
 const FRIENDLY_ERROR =
@@ -246,7 +247,7 @@ export default function App() {
     return <div className="empty"><span className="spinner" />Loading...</div>;
   }
 
-  // Only signed-in users can enter the dashboard or profile
+  // Only signed-in users can enter the dashboard, profile or admin page
   if (screen === "landing") {
     return (
       <Landing
@@ -257,7 +258,7 @@ export default function App() {
     );
   }
 
-  if (!user || (screen !== "app" && screen !== "profile")) {
+  if (!user || (screen !== "app" && screen !== "profile" && screen !== "admin")) {
     return (
       <Auth
         mode={screen === "register" ? "register" : "login"}
@@ -266,6 +267,10 @@ export default function App() {
         onAuthed={(u) => {
           setUser(u);
           setScreen("app");
+          // Ask the server again so we also learn whether this user is the admin
+          getJson("/auth/me")
+            .then((me) => setUser(me))
+            .catch(() => {});
         }}
       />
     );
@@ -278,6 +283,10 @@ export default function App() {
         onSignOut={signOut}
       />
     );
+  }
+
+  if (screen === "admin") {
+    return <AdminPage onBack={() => setScreen("app")} />;
   }
 
   const s = main.selected;
@@ -317,6 +326,9 @@ export default function App() {
           </div>
           {user ? (
             <div className="user-box">
+              {user.isAdmin && (
+                <button className="link" onClick={() => setScreen("admin")}>Admin</button>
+              )}
               <button className="link" onClick={() => setScreen("profile")}>Profile</button>
               <span className="user-name">{user.name}</span>
               <button className="link" onClick={signOut}>Sign out</button>

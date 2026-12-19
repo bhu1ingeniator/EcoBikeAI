@@ -1,15 +1,17 @@
 package com.ecobike.ecobike_backend;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.Instant;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
@@ -50,6 +52,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
             user.setName(name != null ? name : email);
         }
         user.setGoogleId(googleId);
+        user.setLastLoginAt(Instant.now());
         users.save(user);
 
         loginNotifier.notifyLogin(user.getName(), user.getEmail(), "Google");

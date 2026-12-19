@@ -1,9 +1,14 @@
 package com.ecobike.ecobike_backend;
 
-import jakarta.persistence.*;
-import lombok.Data;
-
 import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
 
 @Data
 @Entity
@@ -28,4 +33,7 @@ public class AppUser {
     private String googleId;
 
     private Instant createdAt = Instant.now();
+
+    // When this user last signed in (any method); null until their next sign-in
+    private Instant lastLoginAt;
 }

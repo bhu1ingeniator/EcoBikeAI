@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API, getToken } from "./api";
+import Avatar from "./Avatar";
 import FavoritesList from "./FavoritesList";
 import SavedComparisons from "./SavedComparisons";
 
@@ -12,7 +13,7 @@ function Stat({ label, value }) {
   );
 }
 
-export default function ProfilePage({ onBack, onSignOut }) {
+export default function ProfilePage({ user, onBack, onSignOut }) {
   const [profile, setProfile] = useState(null);
   const [recent, setRecent] = useState([]);
   const [error, setError] = useState("");
@@ -33,8 +34,6 @@ export default function ProfilePage({ onBack, onSignOut }) {
       .catch(() => {});
   }, [token]);
 
-  const initial = profile?.name?.charAt(0).toUpperCase() || "?";
-
   return (
     <div className="profile-page">
       <div className="profile-top">
@@ -49,7 +48,7 @@ export default function ProfilePage({ onBack, onSignOut }) {
       {profile && (
         <>
           <section className="profile-card profile-header">
-            <div className="profile-avatar">{initial}</div>
+            <Avatar src={user?.picture} name={profile.name} size={56} />
             <div>
               <div className="profile-name">{profile.name}</div>
               <div className="profile-email">{profile.email}</div>

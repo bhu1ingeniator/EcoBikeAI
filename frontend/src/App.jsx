@@ -12,6 +12,7 @@ import ViewTracker from "./ViewTracker";
 import ProfilePage from "./ProfilePage";
 import BikeImage from "./BikeImage";
 import AdminPage from "./AdminPage";
+import Avatar from "./Avatar";
 import "./App.css";
 
 const FRIENDLY_ERROR =
@@ -267,7 +268,7 @@ export default function App() {
         onAuthed={(u) => {
           setUser(u);
           setScreen("app");
-          // Ask the server again so we also learn whether this user is the admin
+          // Ask the server again so we also learn whether this user is the admin and their picture
           getJson("/auth/me")
             .then((me) => setUser(me))
             .catch(() => {});
@@ -279,6 +280,7 @@ export default function App() {
   if (screen === "profile") {
     return (
       <ProfilePage
+        user={user}
         onBack={() => setScreen("app")}
         onSignOut={signOut}
       />
@@ -330,6 +332,7 @@ export default function App() {
                 <button className="link" onClick={() => setScreen("admin")}>Admin</button>
               )}
               <button className="link" onClick={() => setScreen("profile")}>Profile</button>
+              <Avatar src={user.picture} name={user.name} size={32} />
               <span className="user-name">{user.name}</span>
               <button className="link" onClick={signOut}>Sign out</button>
             </div>
@@ -529,19 +532,19 @@ function BrandChart({ stats, region }) {
       </p>
       <ResponsiveContainer width="100%" height={340}>
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
           <XAxis
             dataKey="name"
-            stroke="#94a3b8"
+            stroke="#6b7280"
             angle={-35}
             textAnchor="end"
             height={90}
             interval={0}
             tick={{ fontSize: 11 }}
           />
-          <YAxis stroke="#94a3b8" />
-          <Tooltip contentStyle={{ background: "#0f172a", border: "1px solid #334155" }} />
-          <Bar dataKey="co2" fill="#3b82f6" name="CO₂ (g/km)" />
+          <YAxis stroke="#6b7280" />
+          <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e5e7eb" }} />
+          <Bar dataKey="co2" fill="#16a34a" name="CO₂ (g/km)" />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -588,11 +591,12 @@ function CompareTable({ a, b }) {
   );
 }
 
+// overflowWrap lets long words such as "Premium/Cruiser" wrap inside the box
 function Card({ label, value, sub }) {
   return (
     <div className="card">
       <span>{label}</span>
-      <strong>{value}</strong>
+      <strong style={{ overflowWrap: "anywhere" }}>{value}</strong>
       {sub && <small>{sub}</small>}
     </div>
   );

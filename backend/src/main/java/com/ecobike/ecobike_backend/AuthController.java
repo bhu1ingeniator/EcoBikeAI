@@ -1,6 +1,7 @@
 package com.ecobike.ecobike_backend;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -106,11 +107,15 @@ public class AuthController {
         }
         boolean isAdmin = !adminEmail.isBlank() && adminEmail.equalsIgnoreCase(auth.getName());
         return users.findByEmail(auth.getName())
-                .<ResponseEntity<?>>map(u -> ResponseEntity.ok(Map.of(
-                        "name", u.getName(),
-                        "email", u.getEmail(),
-                        "isAdmin", isAdmin
-                )))
+                .<ResponseEntity<?>>map(u -> {
+                    // HashMap, not Map.of, because the picture can be null
+                    Map<String, Object> body = new HashMap<>();
+                    body.put("name", u.getName());
+                    body.put("email", u.getEmail());
+                    body.put("picture", u.getPictureUrl());
+                    body.put("isAdmin", isAdmin);
+                    return ResponseEntity.ok(body);
+                })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("error", "Not signed in")));
     }

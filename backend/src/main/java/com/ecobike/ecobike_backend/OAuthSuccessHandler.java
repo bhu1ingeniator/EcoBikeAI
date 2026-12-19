@@ -40,6 +40,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
         String email = oauth.getAttribute("email");
         String name = oauth.getAttribute("name");
         String googleId = oauth.getAttribute("sub");
+        String picture = oauth.getAttribute("picture");
 
         if (email == null) {
             getRedirectStrategy().sendRedirect(request, response, frontendUrl + "/#error=google");
@@ -52,6 +53,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
             user.setName(name != null ? name : email);
         }
         user.setGoogleId(googleId);
+        user.setPictureUrl(picture);
         user.setLastLoginAt(Instant.now());
         users.save(user);
 

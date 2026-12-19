@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin")
 public class AdminController {
 
-    public record UserRow(Long id, String name, String email, Instant createdAt, Instant lastLoginAt) {}
+    public record UserRow(Long id, String name, String email, String pictureUrl,
+                          Instant createdAt, Instant lastLoginAt) {}
 
     private final AppUserRepository users;
     private final String adminEmail;
@@ -40,7 +41,7 @@ public class AdminController {
                 .sorted(Comparator.comparing(AppUser::getLastLoginAt,
                         Comparator.nullsLast(Comparator.<Instant>reverseOrder())))
                 .map(u -> new UserRow(u.getId(), u.getName(), u.getEmail(),
-                        u.getCreatedAt(), u.getLastLoginAt()))
+                        u.getPictureUrl(), u.getCreatedAt(), u.getLastLoginAt()))
                 .toList();
 
         return ResponseEntity.ok(Map.of("total", rows.size(), "users", rows));

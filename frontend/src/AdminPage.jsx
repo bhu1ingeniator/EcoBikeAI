@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getJson } from "./api";
+import Avatar from "./Avatar";
 import "./App.css";
 
 const fmtDate = (iso) =>
@@ -73,7 +74,12 @@ export default function AdminPage({ onBack }) {
                   <tbody>
                     {data.users.map((u) => (
                       <tr key={u.id}>
-                        <td>{u.name}</td>
+                        <td>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <Avatar src={u.pictureUrl} name={u.name} size={32} />
+                            <span>{u.name}</span>
+                          </div>
+                        </td>
                         <td>{u.email}</td>
                         <td>{fmtDate(u.createdAt)}</td>
                         <td>{fmtDate(u.lastLoginAt)}</td>

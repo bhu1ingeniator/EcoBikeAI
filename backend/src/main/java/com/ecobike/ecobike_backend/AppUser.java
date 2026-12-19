@@ -32,6 +32,9 @@ public class AppUser {
     @Column(unique = true)
     private String googleId;
 
+    // Google profile picture URL; null for email/password users
+    private String pictureUrl;
+
     private Instant createdAt = Instant.now();
 
     // When this user last signed in (any method); null until their next sign-in

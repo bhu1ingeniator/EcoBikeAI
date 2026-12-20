@@ -19,6 +19,7 @@
 | Landing page | Dashboard |
 |---|---|
 | ![Landing page](docs/screenshots/landing.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) |
+
 | ![Compare two bikes](docs/screenshots/compare.jpg) | ![Profile page](docs/screenshots/profile.jpg) |
 
 

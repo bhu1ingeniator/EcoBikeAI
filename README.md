@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="D:\projects\ecobike\frontend\src" width="96" alt="EcoBike AI logo" />
+  <img src="docs/logo.svg" width="96" alt="EcoBike AI logo" />
 </p>
 
 <h1 align="center">EcoBike AI</h1>
@@ -18,8 +18,8 @@
 
 | Landing page | Dashboard |
 |---|---|
-| ![Landing page](docs/screenshots/landing.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-| ![Compare two bikes](docs/screenshots/compare.png) | ![Profile page](docs/screenshots/profile.png) |
+| ![Landing page](docs/screenshots/landing.jpeg) | ![Dashboard](docs/screenshots/dashboard.jpeg) |
+| ![Compare two bikes](docs/screenshots/compare.jpeg) | ![Profile page](docs/screenshots/profile.jpeg) |
 
 > To add an image: save it in `docs/screenshots/` and add a line like `![Description](docs/screenshots/your-image.png)` where you want it to appear.
 

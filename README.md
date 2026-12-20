@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="![Logo](image.png)" width="96" alt="EcoBike AI logo" />
+  <img src="D:\projects\ecobike\frontend\src" width="96" alt="EcoBike AI logo" />
 </p>
 
 <h1 align="center">EcoBike AI</h1>

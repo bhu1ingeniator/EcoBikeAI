@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="96" alt="EcoBike AI logo" />
+  <img src="![Logo](image.png)" width="96" alt="EcoBike AI logo" />
 </p>
 
 <h1 align="center">EcoBike AI</h1>
@@ -86,7 +86,7 @@ ecobike/
 | `/api/auth/...` | Register, log in, current user | No (for these routes) |
 | `/api/ai/...` | Bike analysis, chat, web lookups | Yes |
 | `/api/favorites`, `/api/comparisons`, `/api/history`, `/api/profile` | Your saved data | Yes |
-| `/api/admin/users` | User list (project owner only) | Yes, owner only |
+| `/api/admin/users` | User list (project owner only) | Yes, admin only |
 
 ---
 

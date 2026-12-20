@@ -77,3 +77,34 @@ ecobike/
 
 ---
 
+## Main API areas
+
+| Path | What it does | Sign-in needed? |
+|---|---|---|
+| `/api/bikes/...` | Brands, models, bikes, bike photos | No |
+| `/api/stats/...` | Brand CO₂ statistics | No |
+| `/api/auth/...` | Register, log in, current user | No (for these routes) |
+| `/api/ai/...` | Bike analysis, chat, web lookups | Yes |
+| `/api/favorites`, `/api/comparisons`, `/api/history`, `/api/profile` | Your saved data | Yes |
+| `/api/admin/users` | User list (project owner only) | Yes, owner only |
+
+---
+
+## Known limitations
+
+- **Free AI quota:** Gemini's free plan has daily limits. When they run out, some lookups fall back to AI estimates.
+- **Estimates can be wrong.** They are always labelled, so check important numbers against the manufacturer.
+- **Some bikes have no web data** or no photo, especially new or rare models.
+- **Free hosting limits:** the database and hosting plans have monthly usage limits. When a limit is reached, the live site may stop working until it resets or the plan is upgraded.
+- **Free hosting** can take about a minute to wake up after a quiet period.
+
+---
+
+## Deployment
+
+- **Backend:** Render
+- **Frontend:** Vercel
+- **Database:** Neon (PostgreSQL)
+- **Uptime checks:** UptimeRobot pings the backend so it stays awake
+
+---

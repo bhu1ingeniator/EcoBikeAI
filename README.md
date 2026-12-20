@@ -18,10 +18,9 @@
 
 | Landing page | Dashboard |
 |---|---|
-| ![Landing page](docs/screenshots/landing.jpeg) | ![Dashboard](docs/screenshots/dashboard.jpeg) |
-| ![Compare two bikes](docs/screenshots/compare.jpeg) | ![Profile page](docs/screenshots/profile.jpeg) |
+| ![Landing page](docs/screenshots/landing.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) |
+| ![Compare two bikes](docs/screenshots/compare.jpg) | ![Profile page](docs/screenshots/profile.jpg) |
 
-> To add an image: save it in `docs/screenshots/` and add a line like `![Description](docs/screenshots/your-image.png)` where you want it to appear.
 
 ---
 

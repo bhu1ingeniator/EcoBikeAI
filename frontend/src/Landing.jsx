@@ -18,6 +18,23 @@ export default function Landing({ onStart }) {
         <span className="landing-logo">
           <BikeIcon size={96} />
         </span>
+        <p
+          style={{
+            maxWidth: 420,
+            margin: "0 0 20px",
+            padding: "12px 16px",
+            borderRadius: 10,
+            background: "#fef3c7",
+            border: "1px solid #fcd34d",
+            color: "#78350f",
+            fontSize: 14,
+            lineHeight: 1.5,
+            textAlign: "center",
+          }}
+        >
+          Sign-in is temporarily unavailable while our database is being reset.
+          It should be back in early January. Thanks for your patience.
+        </p>
         <button className="landing-btn" onClick={onStart}>Get started</button>
       </div>
     </div>
